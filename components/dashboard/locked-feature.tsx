@@ -7,12 +7,11 @@ interface LockedFeatureProps {
   serviceKey: string
   title: string
   description?: string
-  onUnlock?: () => void
   onCheckout?: () => void
   ctaHref?: string
 }
 
-export function LockedFeature({ serviceKey, title, description, onUnlock, onCheckout, ctaHref }: LockedFeatureProps) {
+export function LockedFeature({ serviceKey, title, description, onCheckout, ctaHref }: LockedFeatureProps) {
   return (
     <div className="relative overflow-hidden rounded-xl border border-border bg-surface/90 p-8 text-center">
       <div className="absolute inset-0 bg-gradient-to-br from-panel/80 to-page/80 backdrop-blur" />
@@ -29,7 +28,7 @@ export function LockedFeature({ serviceKey, title, description, onUnlock, onChec
         </div>
         <div className="flex items-center justify-center gap-3">
           <Button
-            onClick={onCheckout || onUnlock}
+            onClick={onCheckout}
           >
             Unlock Now
           </Button>

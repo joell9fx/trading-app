@@ -86,23 +86,6 @@ export function useUserServices(userId?: string) {
     fetchServices()
   }, [fetchServices])
 
-  const unlockService = useCallback(
-    async (service_key: ServiceKey) => {
-      const response = await fetch('/api/services/unlock', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ service_key }),
-      })
-      const result = await response.json()
-      if (!response.ok) {
-        throw new Error(result?.error || 'Failed to unlock service')
-      }
-      await fetchServices()
-      return result
-    },
-    [fetchServices],
-  )
-
   const isUnlocked = useCallback(
     (service_key: ServiceKey) => !!services[service_key],
     [services]
@@ -114,7 +97,6 @@ export function useUserServices(userId?: string) {
     services,
     loading,
     isUnlocked,
-    unlockService,
     refresh: fetchServices,
     unlockedCount,
   }
