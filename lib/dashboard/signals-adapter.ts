@@ -30,7 +30,10 @@ export type PerformanceAnalytics = {
   currentLossStreak: number;
 };
 
-/** Raw user_trades row from Supabase (subset we use). */
+/**
+ * Outcome row consumed by the stats helpers. Originally a user_trades row; the
+ * signals dashboard now maps closed `signals` into this shape.
+ */
 export type UserTradeRow = {
   id: string;
   user_id: string;
@@ -43,6 +46,9 @@ export type UserTradeRow = {
   stop_loss?: number | null;
   take_profit?: number | null;
   created_at?: string | null;
+  /** Exact realised R (signals). When set, it overrides the win/loss defaults. */
+  result_r?: number | null;
+  timeframe?: string | null;
 };
 
 const MONTH_LABELS: Record<number, string> = {
@@ -50,8 +56,11 @@ const MONTH_LABELS: Record<number, string> = {
   7: 'Jul', 8: 'Aug', 9: 'Sep', 10: 'Oct', 11: 'Nov', 12: 'Dec',
 };
 
-/** Result in R for one trade: win -> risk_reward, loss -> -1, breakeven -> 0 */
+/** Result in R: explicit result_r if recorded, else win -> risk_reward, loss -> -1, breakeven -> 0 */
 function resultR(trade: UserTradeRow): number {
+  if (trade.result_r !== null && trade.result_r !== undefined && Number.isFinite(Number(trade.result_r))) {
+    return Number(trade.result_r);
+  }
   const result = (trade.result || '').toLowerCase();
   if (result === 'win') return Number(trade.risk_reward) || 1;
   if (result === 'loss') return -1;
@@ -77,7 +86,7 @@ export function userTradesToHistoryData(trades: UserTradeRow[]): SignalsHistoryD
       stopLoss: String(t.stop_loss ?? '—'),
       takeProfit: String(t.take_profit ?? '—'),
       resultR: resultR(t),
-      timeframe: undefined,
+      timeframe: t.timeframe ?? undefined,
     };
   });
   return { entries };

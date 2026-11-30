@@ -17,8 +17,16 @@ type SignalStatus = 'new' | 'active' | 'closed'
 const statusTone = {
   new: 'bg-amber-500/15 text-amber-200 border-amber-400/30',
   active: 'bg-blue-500/15 text-blue-200 border-blue-400/30',
-  closed: 'bg-emerald-500/15 text-emerald-200 border-emerald-400/30',
+  closed: 'bg-gray-500/15 text-gray-200 border-gray-400/30',
 } as const
+
+const resultTone = {
+  win: 'bg-emerald-500/15 text-emerald-200 border-emerald-400/30',
+  loss: 'bg-rose-500/15 text-rose-200 border-rose-400/30',
+  breakeven: 'bg-gray-500/15 text-gray-200 border-gray-400/30',
+} as const
+
+const resultLabel = { win: 'Win', loss: 'Loss', breakeven: 'Breakeven' } as const
 
 const biasTone = {
   long: 'text-emerald-300 bg-emerald-500/10 border-emerald-400/30',
@@ -48,11 +56,11 @@ export function SignalsSection({ user }: SignalsSectionProps) {
   }, [signals, filters])
 
   const total = signals.length
-  const active = signals.filter((s) => s.status === 'active').length
+  const active = signals.filter((s) => s.status === 'active' || s.status === 'new').length
   const closed = signals.filter((s) => s.status === 'closed').length
   const avgRr =
     signals.length > 0
-      ? (signals.reduce((sum, s) => sum + s.rr, 0) / signals.length).toFixed(2)
+      ? (signals.reduce((sum, s) => sum + (Number.isFinite(s.rr) ? s.rr : 0), 0) / signals.length).toFixed(2)
       : '—'
 
   const assets = ['all', ...Array.from(new Set(signals.map((s) => s.asset)))]
@@ -112,12 +120,6 @@ export function SignalsSection({ user }: SignalsSectionProps) {
             High-conviction setups with risk-managed entries. Educational only—trade at your own risk.
           </p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" className="border-gray-700 text-gray-200">
-            <Filter className="h-4 w-4 mr-2" />
-            Refine
-          </Button>
-        </div>
       </div>
 
       {/* Stats */}
@@ -126,7 +128,7 @@ export function SignalsSection({ user }: SignalsSectionProps) {
           { label: 'Total Signals', value: total, icon: TrendingUp },
           { label: 'Active', value: active, icon: Activity },
           { label: 'Closed', value: closed, icon: CheckCircle2 },
-          { label: 'Avg RR', value: avgRr, icon: Target },
+          { label: 'Avg planned RR', value: avgRr, icon: Target },
         ].map((stat, idx) => (
           <Card key={idx} className="bg-white/5 border border-white/10">
             <CardHeader className="flex items-center justify-between space-y-0 pb-2">
@@ -211,7 +213,16 @@ export function SignalsSection({ user }: SignalsSectionProps) {
                     RR {signal.rr.toFixed(2)} • {new Date(signal.timestamp).toLocaleString()}
                   </CardDescription>
                 </div>
-                <Badge className={statTone}>{signal.status === 'new' ? 'New' : signal.status === 'active' ? 'Active' : 'Closed'}</Badge>
+                {signal.status === 'closed' && signal.result ? (
+                  <Badge className={resultTone[signal.result]}>
+                    {resultLabel[signal.result]}
+                    {typeof signal.resultR === 'number'
+                      ? ` ${signal.resultR > 0 ? '+' : ''}${signal.resultR.toFixed(2)}R`
+                      : ''}
+                  </Badge>
+                ) : (
+                  <Badge className={statTone}>{signal.status === 'new' ? 'New' : signal.status === 'active' ? 'Active' : 'Closed'}</Badge>
+                )}
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm text-gray-200">

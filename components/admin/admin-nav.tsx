@@ -2,11 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Users, BarChart3, Settings, Home, Shield, Briefcase, Zap } from 'lucide-react';
+import { BookOpen, Users, BarChart3, Settings, Home, Shield, Briefcase, Zap, Target } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
   { href: '/admin', label: 'Dashboard', icon: Home },
+  { href: '/admin/signals', label: 'Signals', icon: Target },
   { href: '/admin/courses', label: 'Courses', icon: BookOpen },
   { href: '/admin/users', label: 'Users', icon: Users },
   { href: '/admin/funding', label: 'Funding Submissions 💼', icon: Briefcase },
