@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,7 +22,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'reward_id is required' }, { status: 400 })
     }
 
-    const { error } = await supabase
+    // referral_rewards is RLS-locked for users; scope the write to the caller ourselves.
+    const admin = createAdminClient()
+    if (!admin) {
+      return NextResponse.json({ error: 'Redemption temporarily unavailable' }, { status: 503 })
+    }
+
+    const { error } = await admin
       .from('referral_rewards')
       .update({ is_redeemed: true })
       .eq('id', reward_id)

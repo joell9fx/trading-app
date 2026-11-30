@@ -15,8 +15,12 @@ export type SignalFeedItem = {
   takeProfit: string;
   rr: number;
   status: 'new' | 'active' | 'closed';
+  /** Recorded outcome — only set once the signal is closed. */
+  result?: 'win' | 'loss' | 'breakeven' | null;
+  resultR?: number | null;
   rationale: string;
   timestamp: string;
+  closedAt?: string | null;
 };
 
 export type SignalsDashboardData = {

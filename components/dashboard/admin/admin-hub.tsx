@@ -150,6 +150,11 @@ export function AdminHub({ user }: AdminHubProps) {
                 Open analytics
               </Button>
             </Link>
+            <Link href="/admin/signals">
+              <Button variant="secondary" className="bg-white/10 border border-white/20 text-white hover:bg-white/15">
+                Manage signals
+              </Button>
+            </Link>
             <Link href="/dashboard">
               <Button className="bg-gold-500 text-black hover:bg-gold-400">Return to member view</Button>
             </Link>
@@ -235,7 +240,7 @@ export function AdminHub({ user }: AdminHubProps) {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {[
-              { title: 'Signals', desc: 'Publish, schedule, and monitor engagement.', href: '/dashboard?section=signals' },
+              { title: 'Signals', desc: 'Publish signals and record their outcomes.', href: '/admin/signals' },
               { title: 'Auto Trader', desc: 'Coming soon — not available in dashboard navigation yet.', href: '/dashboard?section=overview' },
               { title: 'G2G challenge', desc: 'Update milestones and check-ins.', href: '/dashboard?section=gold-to-glory' },
               { title: 'Community', desc: 'Moderate threads and highlights.', href: '/dashboard?section=community-hub' },

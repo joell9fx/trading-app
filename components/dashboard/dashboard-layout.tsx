@@ -38,7 +38,6 @@ import { AdminHub } from './admin/admin-hub';
 import { RoleProvider, useRole } from './role-provider';
 import EliteMembership from './elite-membership';
 import VipMembership from './vip-membership';
-import { isServiceUnlocked } from '@/lib/services/access-client';
 import { GrowthJournalSection } from './growth-journal-section';
 import { VisionTimelineSection } from './vision-timeline-section';
 import { AffiliateDashboard } from './affiliate/affiliate-dashboard';
@@ -209,12 +208,14 @@ function DashboardLayoutInner({ initialSection = 'overview' }: { initialSection?
   } = useUserNotifications(user?.id);
   const {
     services: access,
-    isUnlocked,
-    unlockService,
+    isUnlocked: isServiceKeyUnlocked,
     loading: servicesLoading,
     unlockedCount,
   } = useUserServices(user?.id);
   const { handleCheckout, loadingKey } = useCheckout();
+  // Admins/owners can open every section (matches server-side requireServiceAccess).
+  const isUnlocked = (key: Parameters<typeof isServiceKeyUnlocked>[0]) =>
+    hasAdminAccess || isServiceKeyUnlocked(key);
 
   const safeMarkAsRead = async (id: string) => {
     try {
@@ -320,11 +321,6 @@ function DashboardLayoutInner({ initialSection = 'overview' }: { initialSection?
               title="Community Hub"
               description="Unlock the community to chat, share trades, and learn together."
               onCheckout={() => handleCheckout('community')}
-              onUnlock={() =>
-                unlockService('community').catch((e: any) =>
-                  toast({ title: 'Error', description: e?.message || 'Failed to unlock', variant: 'destructive' })
-                )
-              }
               ctaHref="/pricing"
             />
           );
@@ -346,11 +342,6 @@ function DashboardLayoutInner({ initialSection = 'overview' }: { initialSection?
               title="Funding Account Portal"
               description="Unlock the funding portal to manage prop firm submissions and status."
               onCheckout={() => handleCheckout('funding')}
-              onUnlock={() =>
-                unlockService('funding').catch((e: any) =>
-                  toast({ title: 'Error', description: e?.message || 'Failed to unlock', variant: 'destructive' })
-                )
-              }
               ctaHref="/pricing"
             />
           );
@@ -367,11 +358,6 @@ function DashboardLayoutInner({ initialSection = 'overview' }: { initialSection?
               title="Courses & Education"
               description="Unlock the education library to access all courses."
               onCheckout={() => handleCheckout('courses')}
-              onUnlock={() =>
-                unlockService('courses').catch((e: any) =>
-                  toast({ title: 'Error', description: e?.message || 'Failed to unlock', variant: 'destructive' })
-                )
-              }
               ctaHref="/pricing"
             />
           );
@@ -388,11 +374,6 @@ function DashboardLayoutInner({ initialSection = 'overview' }: { initialSection?
               title="Mentorship"
               description="Unlock mentorship to book sessions with expert coaches."
               onCheckout={() => handleCheckout('mentorship')}
-              onUnlock={() =>
-                unlockService('mentorship').catch((e: any) =>
-                  toast({ title: 'Error', description: e?.message || 'Failed to unlock', variant: 'destructive' })
-                )
-              }
               ctaHref="/pricing"
             />
           );
@@ -427,7 +408,7 @@ function DashboardLayoutInner({ initialSection = 'overview' }: { initialSection?
         );
       case 'gold-to-glory':
         if (!ensureAccess('gold_to_glory')) return null;
-        return <GoldToGlory hasAccess={isServiceUnlocked(access as any, 'gold_to_glory')} />;
+        return <GoldToGlory hasAccess={isUnlocked('gold_to_glory')} />;
       case 'elite-membership':
         if (!ensureAccess('elite_membership')) return null;
         return <EliteMembership />;
